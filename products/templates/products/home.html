@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 style="text-align: center;">لیست محصولات</h2>
+
+<!-- بخش جستجو -->
+<div style="margin-bottom: 20px; text-align: center;">
+    <form action="{% url 'product_list' %}" method="GET">
+        <input type="text" name="q" placeholder="جستجوی نام محصول..." 
+               style="padding: 8px; width: 60%; border-radius: 4px; border: 1px solid #ccc;">
+        <button type="submit" style="padding: 8px 15px; cursor: pointer;">جستجو</button>
+    </form>
+</div>
+
+<!-- اگر جستجو انجام شده بود، دکمه پاک کردن جستجو را نشان بده -->
+{% if request.GET.q %}
+    <p style="text-align: center;"><a href="{% url 'product_list' %}">❌ لغو جستجو</a></p>
+{% endif %}
+
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; justify-content: center;">
+    {% for product in products %}
+        <div style="border: 1px solid #ccc; padding: 15px; width: 220px; border-radius: 8px; box-shadow: 2px 2px 10px #eee;">
+            <h3 style="text-align: center;">{{ product.name }}</h3>
+            <p>قیمت: {{ product.price }} تومان</p>
+            <p>تعداد موجود: <strong>{{ product.tedad }}</strong></p>
+
+            <hr>
+
+            <!-- شروع بخش مدیریت (فقط برای کارمندان) -->
+            {% if user.is_authenticated and user.is_employee %}
+                
+                <!-- ۱. مدیریت سریع موجودی (تغییر تعداد در لحظه) -->
+                <form action="{% url 'update_tedad' product.pk %}" method="POST" style="display: flex; gap: 5px; margin-bottom: 15px;">
+                    {% csrf_token %}
+                    <input type="number" name="quantity" value="{{ product.tedad }}" 
+                           style="width: 60px; padding: 4px; border-radius: 4px; border: 1px solid #ccc;">
+                    <button type="submit" style="background-color: #28a745; color: white; border: none; padding: 4px 8px; cursor: pointer; border-radius: 4px; font-size: 12px;">
+                        بروزرسانی
+                    </button>
+                </form>
+
+                <!-- ۲. دکمه‌های مدیریت اصلی (ویرایش و حذف) -->
+                <div style="display: flex; justify-content: space-around; align-items: center; font-size: 14px;">
+                    <a href="{% url 'edit_product' product.pk %}" 
+                       style="color: blue; text-decoration: none; font-weight: bold;">
+                       ویرایش کامل
+                    </a>
+
+                    <form action="{% url 'delete_product' product.pk %}" method="POST" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" 
+                                onclick="return confirm('آیا مطمئن هستید که می‌خواهید این محصول را حذف کنید؟')"
+                                style="color: red; background: none; border: none; cursor: pointer; font-weight: bold;">
+                            حذف
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+            <!-- پایان بخش مدیریت -->
+
+        </div>
+    {% empty %}
+        <p style="text-align: center; width: 100%;">هیچ محصولی یافت نشد.</p>
+    {% endfor %}
+</div>
+
+<br>
+<div style="text-align: center;">
+    {% if user.is_authenticated and user.is_employee %}
+        <a href="{% url 'add_product' %}" style="padding: 10px 20px; background-color: green; color: white; text-decoration: none; border-radius: 5px;">➕ افزودن محصول جدید</a>
+    {% endif %}
+</div>
+
+<!-- بخش نمایش دکمه‌های صفحه‌بندی -->
+<div style="text-align: center; margin-top: 30px;">
+    <span class="step-links">
+        {% if products.has_previous %}
+            <a href="?page=1{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" style="margin: 0 5px; text-decoration: none; padding: 5px 10px; border: 1px solid #ccc; border-radius: 4px;">« ابتدا</a>
+            <a href="?page={{ products.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" style="margin: 0 5px; text-decoration: none; padding: 5px 10px; border: 1px solid #ccc; border-radius: 4px;">صفحه قبلی</a>
+        {% endif %}
+
+        <span class="current" style="margin: 0 10px; font-weight: bold;">
+            صفحه {{ products.number }} از {{ products.paginator.num_pages }}
+        </span>
+
+        {% if products.has_next %}
+            <a href="?page={{ products.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" style="margin: 0 5px; text-decoration: none; padding: 5px 10px; border: 1px solid #ccc; border-radius: 4px;">صفحه بعدی</a>
+            <a href="?page={{ products.paginator.num_pages }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" style="margin: 0 5px; text-decoration: none; padding: 5px 10px; border: 1px solid #ccc; border-radius: 4px;">انتها »</a>
+        {% endif %}
+    </span>
+</div>
+
+
+{% endblock %}

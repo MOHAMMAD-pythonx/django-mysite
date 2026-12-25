@@ -1,0 +1,23 @@
+{% extends 'base.html' %} <!-- اگر فایل base.html داری، اگر نه از یک قالب ساده استفاده کن -->
+
+{% block content %}
+<div class="signup-container">
+    <h2>ثبت‌نام کاربر جدید</h2>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">ثبت‌نام</button>
+    </form>
+    
+    <p>قبلاً ثبت‌نام کرده‌اید؟ <a href="{% url 'login' %}">وارد شوید</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فروشگاه من</title>
+    <style>
+        body { font-family: Tahoma, sans-serif; background-color: #f4f4f4; margin: 0; padding: 0; }
+        nav { background: #333; color: #fff; padding: 1rem; text-align: center; }
+        nav a { color: #fff; margin: 0 15px; text-decoration: none; }
+        /* استایل برای دکمه خروج در منو */
+        .logout-btn { background: none; border: none; color: #ff4d4d; cursor: pointer; font-family: inherit; font-size: inherit; padding: 0; margin-right: 15px; }
+        .container { padding: 20px; max-width: 800px; margin: auto; background: #fff; min-height: 80vh; margin-top: 20px; border-radius: 8px; }
+        .alert { padding: 10px; margin-bottom: 10px; border-radius: 4px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="{% url 'product_list' %}">صفحه اصلی</a>
+
+    {% if user.is_authenticated %}
+        <!-- اگر کاربر وارد شده بود -->
+        <span>سلام، {{ user.username }}</span>
+        
+        <!-- دکمه خروج (حتماً باید داخل فرم باشد) -->
+        <form action="{% url 'logout' %}" method="POST" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">خروج</button>
+        </form>
+    {% else %}
+        <!-- اگر کاربر وارد نشده بود -->
+        <a href="{% url 'login' %}">ورود</a>
+        <a href="{% url 'signup' %}">ثبت‌نام</a>
+    {% endif %}
+</nav>
+<!-- نمایش پیام‌های موفقیت یا خطا -->
+<div class="messages-container" style="max-width: 800px; margin: 10px auto; padding: 0 20px;">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %}" 
+                 style="padding: 10px; margin-bottom: 10px; border-radius: 4px; 
+                        {% if message.tags == 'success' %} background-color: #d4edda; color: #155724; {% elif message.tags == 'error' %} background-color: #f8d7da; color: #721c24; {% else %} background-color: #fff3cd; color: #856404; {% endif %}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+<div class="container">
+    {% block content %}
+    <!-- محتوای هر صفحه اینجا قرار می‌گیرد -->
+    {% endblock %}
+</div>
+
+</body>
+</html>
